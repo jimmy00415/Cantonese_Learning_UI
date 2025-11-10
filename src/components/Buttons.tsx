@@ -24,11 +24,12 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
       disabled={disabled}
       aria-label={ariaLabel}
       className={`
-        bg-primary text-white font-semibold text-base px-8 py-4
-        rounded-button shadow-soft-card
-        hover:opacity-90 active:scale-95
-        disabled:opacity-50 disabled:cursor-not-allowed
-        transition-all duration-150
+        bg-gradient-to-r from-primary to-teal-500 text-white font-semibold text-base px-8 py-4
+        rounded-button shadow-lg
+        hover:shadow-xl hover:from-teal-500 hover:to-primary
+        active:scale-97 disabled:opacity-50 disabled:cursor-not-allowed
+        transition-all duration-200
+        flex items-center justify-center gap-2
         ${fullWidth ? 'w-full' : ''}
       `}
     >

@@ -1,6 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ChatBubble, ChatMessage } from '../components/ChatBubble';
 import { BottomNav } from '../components/BottomNav';
+import { SuggestionChips } from '../components/SuggestionChips';
+import { TypingIndicator } from '../components/TypingIndicator';
+import { VoiceButton } from '../components/VoiceButton';
 
 export const ChatScreen: React.FC = () => {
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -24,7 +27,17 @@ export const ChatScreen: React.FC = () => {
   const [inputText, setInputText] = useState('');
   const [showTranslation, setShowTranslation] = useState(true);
   const [showSafetySheet, setShowSafetySheet] = useState(false);
+  const [isTyping, setIsTyping] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  
+  // Agentic suggestions based on context
+  const contextualSuggestions = [
+    "How do I order milk tea?",
+    "Practice restaurant phrases",
+    "Tell me about today's phrase"
+  ];
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -53,9 +66,12 @@ export const ChatScreen: React.FC = () => {
 
     setMessages([...messages, userMessage]);
     setInputText('');
+    setShowSuggestions(false);
+    setIsTyping(true);
 
-    // Simulate bot response
+    // Simulate bot response with typing indicator
     setTimeout(() => {
+      setIsTyping(false);
       const botMessage: ChatMessage = {
         id: (Date.now() + 1).toString(),
         type: 'bot',
@@ -65,7 +81,12 @@ export const ChatScreen: React.FC = () => {
         timestamp: new Date(),
       };
       setMessages((prev) => [...prev, botMessage]);
-    }, 1000);
+      
+      // Show contextual suggestions after 2-3 messages
+      if (messages.length >= 4) {
+        setTimeout(() => setShowSuggestions(true), 500);
+      }
+    }, 1500);
   };
 
   const handleQuickReply = (reply: string) => {
@@ -73,8 +94,19 @@ export const ChatScreen: React.FC = () => {
   };
 
   const handleVoiceInput = () => {
-    // Stub for voice input
-    alert('Voice input feature coming soon!');
+    setIsListening(!isListening);
+    if (!isListening) {
+      // Start listening
+      setTimeout(() => {
+        setIsListening(false);
+        setInputText("I want to practice ordering food");
+      }, 2000);
+    }
+  };
+  
+  const handleSuggestionClick = (suggestion: string) => {
+    setInputText(suggestion);
+    setShowSuggestions(false);
   };
 
   return (
@@ -122,6 +154,7 @@ export const ChatScreen: React.FC = () => {
             }}
           />
         ))}
+        {isTyping && <TypingIndicator />}
         <div ref={messagesEndRef} />
       </div>
 
@@ -140,32 +173,42 @@ export const ChatScreen: React.FC = () => {
         </div>
       </div>
 
-      {/* Input composer */}
-      <div className="bg-white border-t border-gray-200 px-6 py-4">
-        <div className="flex gap-2 items-end">
-          <button
-            onClick={handleVoiceInput}
-            aria-label="Voice input"
-            className="flex-shrink-0 w-12 h-12 bg-primary-soft text-primary rounded-full flex items-center justify-center hover:bg-primary hover:text-white transition-colors text-xl"
-          >
-            🎤
-          </button>
-          <input
-            type="text"
-            value={inputText}
-            onChange={(e) => setInputText(e.target.value)}
-            onKeyPress={(e) => e.key === 'Enter' && handleSend()}
-            placeholder="Type your message..."
-            className="flex-1 px-4 py-3 border-2 border-gray-200 rounded-3xl focus:border-primary focus:outline-none"
-          />
-          <button
-            onClick={handleSend}
-            disabled={!inputText.trim()}
-            aria-label="Send message"
-            className="flex-shrink-0 w-12 h-12 bg-primary text-white rounded-full flex items-center justify-center hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-all text-xl"
-          >
-            ➤
-          </button>
+      {/* Input composer with agentic suggestions */}
+      <div className="bg-white border-t border-gray-200">
+        {/* Agentic Suggestions */}
+        {showSuggestions && messages.length >= 2 && (
+          <div className="px-6 pt-3">
+            <SuggestionChips
+              suggestions={contextualSuggestions}
+              onSelect={handleSuggestionClick}
+            />
+          </div>
+        )}
+        
+        <div className="px-6 py-4">
+          <div className="flex gap-2 items-end">
+            <VoiceButton
+              isListening={isListening}
+              onPress={handleVoiceInput}
+              size="medium"
+            />
+            <input
+              type="text"
+              value={inputText}
+              onChange={(e) => setInputText(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && handleSend()}
+              placeholder="Type your message... 打字"
+              className="flex-1 px-5 py-3 border-2 border-gray-200 rounded-3xl focus:border-primary focus:outline-none shadow-sm hover:shadow-md transition-shadow"
+            />
+            <button
+              onClick={handleSend}
+              disabled={!inputText.trim()}
+              aria-label="Send message"
+              className="flex-shrink-0 w-12 h-12 bg-gradient-to-r from-primary to-teal-500 text-white rounded-full flex items-center justify-center hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all text-xl shadow-md"
+            >
+              ➤
+            </button>
+          </div>
         </div>
       </div>
 
