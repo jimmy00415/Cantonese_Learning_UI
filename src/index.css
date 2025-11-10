@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro", "Noto Sans HK", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #F8FAFD;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Accessibility improvements */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #36B8B8;
+  outline-offset: 2px;
+}
+
+/* Smooth transitions */
+button,
+a {
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+button:active,
+a:active {
+  transform: scale(0.97);
+}
